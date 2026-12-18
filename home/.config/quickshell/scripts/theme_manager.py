@@ -418,8 +418,11 @@ CURRENT_WALLPAPER_LINK = os.path.join(STATE_DIR, "current-wallpaper")
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 MOTION_EXTENSIONS = (".mp4", ".webm", ".mkv", ".mov", ".gif")
 
-# Paused when nothing of the wallpaper shows, and under a fullscreen window.
-MPVPAPER_FLAGS = ["--auto-pause", "--auto-mode", "full"]
+# Pausing is owned by ~/.local/bin/ricecool-watch, which ignores the
+# transparent kitty terminal and only considers workspaces currently on screen.
+# mpvpaper's own --auto-pause/--auto-mode full would stop for any fullscreen
+# window, terminal included, so it is left off.
+MPVPAPER_FLAGS = []
 MPV_OPTIONS = "no-audio loop hwdec=auto panscan=1.0 vf=deband"
 
 DEFAULT_STATE = {"activeTheme": "adaptive", "currentWallpaper": "", "currentMotion": ""}

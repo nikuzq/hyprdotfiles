@@ -1,8 +1,33 @@
 #!/usr/bin/env bash
-# freeze the wallpaper while a fullscreen game runs, resume after
+# Freeze the wallpaper while a fullscreen app runs on the workspace currently on
+# screen, and resume after. A transparent terminal (class kitty) is ignored:
+# the wallpaper stays live behind it. Fullscreen apps on other workspaces do not
+# count either.
 set -u
 POLL=${RICECOOL_POLL:-3}
 RUNDIR="${XDG_RUNTIME_DIR:-/tmp}"
+RICECOOL=${RICECOOL:-$HOME/.local/bin/ricecool}
+# Window classes that stay transparent in fullscreen and never freeze the video.
+GLASS_CLASS=${RICECOOL_GLASS_CLASS:-kitty}
+
+fullscreen_active() {
+  local active
+  active=$(hyprctl -j monitors 2>/dev/null | jq -c '[.[].activeWorkspace.id]') || return 1
+  hyprctl -j clients 2>/dev/null | jq -e --argjson active "$active" --arg glass "$GLASS_CLASS" '
+    any(.[];
+      (.mapped != false)
+      and ((.fullscreen // 0) > 1 or (.fullscreenClient // 0) > 1)
+      and ((.class // "") != $glass and (.initialClass // "") != $glass)
+      and (.workspace.id as $w | ($active | index($w)) != null))' >/dev/null 2>&1
+}
+
+# One-shot probe, used by tests and for checking by hand: exits 0 when the
+# wallpaper should be frozen right now.
+if [ "${1:-}" = "--check" ]; then
+  fullscreen_active && echo paused || { echo running; exit 1; }
+  exit 0
+fi
+
 PIDFILE="$RUNDIR/ricecool-watch.pid"
 if [ -f "$PIDFILE" ]; then
   old=$(cat "$PIDFILE" 2>/dev/null)
@@ -11,13 +36,10 @@ fi
 echo $$ > "$PIDFILE"
 trap 'rm -f "$PIDFILE"' EXIT
 state=running
-fullscreen_active() {
-  hyprctl -j clients 2>/dev/null | grep -o '"fullscreen": [0-9]' | awk '{print $2}' | grep -qvE '^(0|1)$'
-}
 while sleep "$POLL"; do
   if fullscreen_active; then
-    [ "$state" = running ] && { /home/nik/.local/bin/ricecool off >/dev/null 2>&1 && state=paused; }
+    [ "$state" = running ] && { "$RICECOOL" off >/dev/null 2>&1 && state=paused; }
   else
-    [ "$state" = paused ] && { /home/nik/.local/bin/ricecool on >/dev/null 2>&1 && state=running; }
+    [ "$state" = paused ] && { "$RICECOOL" on >/dev/null 2>&1 && state=running; }
   fi
 done

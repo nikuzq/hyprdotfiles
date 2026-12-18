@@ -71,7 +71,10 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **SDDM** (`PowerRow.qml`): armed session chips use the theme accent instead
   of the red `indicatorBad`.
 - **Extras** (`home/.local/bin/`): `ricecool` and `ricecool-watch` freeze the
-  mpvpaper wallpaper while a fullscreen game runs.
+  mpvpaper wallpaper while a fullscreen app is on the workspace currently on
+  screen (transparent `kitty` is ignored; fullscreen apps on other workspaces
+  do not count). mpvpaper's own `--auto-pause`/`--auto-mode full` flags are off
+  so that script is the only thing pausing the video.
 
 ## License
 
