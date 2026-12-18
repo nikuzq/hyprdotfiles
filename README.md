@@ -37,7 +37,10 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift, `autostart.lua`
-  starting an mpvpaper video wallpaper + `ricecool-watch`).
+  starting an mpvpaper video wallpaper + `ricecool-watch`). The looping video
+  itself is in `home/.local/share/wallpapers/`
+  (`furina-midnight-meadow-genshin-impact-moewalls-com.mp4`, copied from the
+  Steam Workshop original).
 - **Kitty**: same look as the old alacritty config, hardcoded `#0c1418`
   background, opacity 0.45, cursor trail, no remote control includes.
 - **Fastfetch**: plain built-in Arch logo instead of the animated greeting,

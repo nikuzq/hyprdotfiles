@@ -8,7 +8,7 @@
 -- file scope runs on every `hyprctl reload`, which spawns duplicates.
 -- awww (impasto's wallpaper daemon) shares the background layer, so it is
 -- stopped first; the palette is fixed now, so nothing depends on it.
-local VIDEO = "/home/nik/.local/share/Steam/steamapps/workshop/content/431960/3718575091/furina-midnight-meadow-genshin-impact-moewalls-com.mp4"
+local VIDEO = os.getenv("HOME") .. "/.local/share/wallpapers/furina-midnight-meadow-genshin-impact-moewalls-com.mp4"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("awww kill")
