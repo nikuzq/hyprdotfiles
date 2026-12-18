@@ -28,6 +28,7 @@ wallpapers kept in `home/.local/share/wallpapers/`:
 `Columbina 1080p.mp4`,
 `furina-midnight-meadow-genshin-impact-moewalls-com.mp4`,
 `wavy-grass.mp4` (1080p30 transcode of the Steam 4K60 original),
+`维尔仃.mp4` (1080p30 CRF 26 transcode of the Steam 4K60 original, 74M),
 `int-hill.jpg`, `int-hill-dark.jpg`, `layan.png` and `layan-light.png`
 (the last four pulled out of their Wallpaper Engine folders so they sit at
 the top level of the picker). Add more files there, commit and re-run the
