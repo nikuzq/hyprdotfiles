@@ -415,6 +415,13 @@ CAVA_GRADIENT_DIM = 0.60
 # wants it (hyprlock run by hand, for example).
 CURRENT_WALLPAPER_LINK = os.path.join(STATE_DIR, "current-wallpaper")
 
+# The Plasma login manager greeter runs as its own user and cannot read $HOME;
+# /etc/plasmalogin.conf points its Smart Video Wallpaper at current.mp4 here,
+# and this user owns the directory so every wallpaper change can refresh it.
+GREETER_DIR = os.environ.get("IMPASTO_GREETER_DIR", "/var/lib/impasto/greeter")
+GREETER_VIDEO = os.path.join(GREETER_DIR, "current.mp4")
+GREETER_MARKER = os.path.join(GREETER_DIR, "current.source")
+
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 MOTION_EXTENSIONS = (".mp4", ".webm", ".mkv", ".mov", ".gif")
 
@@ -3982,6 +3989,59 @@ def build_palette(image_path):
     }
 
 
+def sync_greeter_wallpaper(image_path):
+    """Mirror the current wallpaper into the Plasma login manager greeter.
+
+    Videos are copied to current.mp4; stills become a short silent 1080p30 clip
+    so the greeter's video-wallpaper plugin can show either. Atomic replace and
+    a small source marker keep logins cheap when nothing changed.
+    """
+    motion = get_current_motion()
+    source = motion or image_path
+    if not source or not os.path.isfile(source):
+        return
+    try:
+        info = os.stat(source)
+        marker = f"{source}\t{info.st_mtime_ns}\t{info.st_size}\n"
+        if os.path.isfile(GREETER_VIDEO) and os.path.isfile(GREETER_MARKER):
+            with open(GREETER_MARKER, encoding="utf-8") as handle:
+                if handle.read() == marker:
+                    return
+        os.makedirs(GREETER_DIR, exist_ok=True)
+    except OSError:
+        return
+    tmp = GREETER_VIDEO + ".tmp.mp4"
+    try:
+        if motion and source.lower().endswith(".mp4"):
+            shutil.copyfile(source, tmp)
+        elif motion:
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", source,
+                 "-vf", "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
+                        "crop=1920:1080,fps=30",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+                 "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", tmp],
+                check=True, timeout=120, capture_output=True)
+        else:
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", source,
+                 "-t", "4", "-r", "30",
+                 "-vf", "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
+                        "crop=1920:1080",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+                 "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", tmp],
+                check=True, timeout=120, capture_output=True)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, GREETER_VIDEO)
+        with open(GREETER_MARKER, "w", encoding="utf-8") as handle:
+            handle.write(marker)
+    except (OSError, subprocess.SubprocessError):
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
 def extract_colors(image_path):
     if not image_path or not os.path.isfile(image_path):
         return None
@@ -3992,6 +4052,7 @@ def extract_colors(image_path):
             json.dump(palette, handle, indent=2)
     except OSError as error:
         sys.stderr.write(f"Cannot save dynamic colors: {error}\n")
+    sync_greeter_wallpaper(image_path)
     return palette
 
 

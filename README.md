@@ -70,6 +70,11 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **GTK 3/4**: Nordzy-cursors, kora-grey icons, JetBrainsMono Nerd Font 10.
 - **SDDM** (`PowerRow.qml`): armed session chips use the theme accent instead
   of the red `indicatorBad`.
+- **Plasma login manager** (`system/etc/plasmalogin.conf`): its Smart Video
+  Wallpaper greeter plugin plays `/var/lib/impasto/greeter/current.mp4`, which
+  `theme_manager.py` refreshes whenever the wallpaper changes (videos copied as
+  is; stills rendered as a 4s 1080p30 clip). `install.sh` creates that folder
+  owned by the user so no root is needed per change.
 - **Extras** (`home/.local/bin/`): `ricecool` and `ricecool-watch` freeze the
   mpvpaper wallpaper while a fullscreen app is on the workspace currently on
   screen (transparent `kitty` is ignored; fullscreen apps on other workspaces

@@ -104,6 +104,12 @@ backup_system_file() { # $1 = path
 HOME_CHANGED=0
 HOME_UNCHANGED=0
 
+# The Plasma login manager greeter reads its wallpaper from a world-readable
+# directory this user owns; theme_manager.py refreshes current.mp4 there.
+GREETER_DIR=/var/lib/impasto/greeter
+TARGET_USER=${SUDO_USER:-$USER}
+TARGET_GROUP=$(id -gn "$TARGET_USER" 2>/dev/null || echo "$TARGET_USER")
+
 say "== home/ -> \$HOME"
 while IFS= read -r -d '' src; do
     rel=${src#"$REPO/home/"}
@@ -126,6 +132,22 @@ say "  ($HOME_CHANGED changed, $HOME_UNCHANGED already up to date)"
 
 if ((DO_SYSTEM)); then
     say "== system/ -> /"
+    # Directory for the greeter wallpaper, owned by this user so theme_manager
+    # can update it without root on every change.
+    if [[ -d $GREETER_DIR && -w $GREETER_DIR && -O $GREETER_DIR ]]; then
+        :
+    elif ((DRY)); then
+        say "  would create $GREETER_DIR (owner $TARGET_USER)"
+    elif [[ $EUID -eq 0 ]]; then
+        mkdir -p "$GREETER_DIR"
+        chown "$TARGET_USER:$TARGET_GROUP" "$GREETER_DIR"
+        chmod 0755 "$GREETER_DIR"
+    else
+        say "  prepare $GREETER_DIR (sudo)"
+        sudo mkdir -p "$GREETER_DIR"
+        sudo chown "$TARGET_USER:$TARGET_GROUP" "$GREETER_DIR"
+        sudo chmod 0755 "$GREETER_DIR"
+    fi
     if [[ -d $REPO/system ]]; then
         while IFS= read -r -d '' src; do
             rel=${src#"$REPO/system/"}
@@ -158,5 +180,10 @@ if ((DRY)); then
     say "dry run: nothing written"
 elif [[ -d $BACKUP ]]; then
     say "backups: $BACKUP"
+fi
+# Mirror the current wallpaper into the greeter directory right away.
+if ((!DRY)) && [[ -f $HOME/.config/quickshell/scripts/theme_manager.py ]] \
+        && command -v python3 >/dev/null 2>&1; then
+    python3 "$HOME/.config/quickshell/scripts/theme_manager.py" extract-colors >/dev/null 2>&1 || true
 fi
 say "done. Restart the shell (quickshell / hyprctl reload) to pick up QML and Hyprland changes."
