@@ -74,7 +74,8 @@ TERMINAL_BACKGROUND_FALLBACK = "#000000"
 # of None keeps the palette's tinted one.
 TERMINAL_GROUNDS = {
     "classic": ("#000000", 1.0),
-    "glass": (None, 0.90),
+    # 0.45 matches the terminal's tuned look with hyprglass (was 0.90 upstream)
+    "glass": (None, 0.45),
     "liquid": ("#0f1217", 0.72),
 }
 
@@ -726,7 +727,11 @@ def build_terminal_palette(colors):
         lines.append(f"{slot} {brighten(colors[key], background)}")
 
     accent = lift(colors["accent"], MIN_CONTRAST, background)
+    # This desktop paints the terminal's text and cursor in the accent, so
+    # they follow the wallpaper like the selection and tab colours do.
     lines.append("")
+    lines.append(f"foreground {accent}")
+    lines.append(f"cursor {accent}")
     for slot in TERMINAL_ACCENT:
         lines.append(f"{slot} {accent}")
     lines.append(f"selection_foreground {background}")
