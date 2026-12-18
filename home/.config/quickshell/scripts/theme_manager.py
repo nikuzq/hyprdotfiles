@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import time
 from urllib.parse import quote
 
 # Sibling module with the greeting's pixel-art scenes.
@@ -572,11 +573,23 @@ MOTION_TAG = "impasto-motion"
 
 
 def stop_motion():
+    # Ask nicely first, so mpvpaper can tear its layer surface down itself.
     for pattern in (["-f", MOTION_TAG], ["-x", "mpvpaper"]):
         try:
             subprocess.run(["pkill", *pattern], capture_output=True, timeout=5)
         except (OSError, subprocess.SubprocessError):
             pass
+    # A paused or render-blocked mpvpaper can ignore SIGTERM. Leftover, its
+    # layer stays stacked and the next video looks frozen behind it, so give
+    # TERM a moment and force-kill whatever is still there (including delayed
+    # `sleep 1; exec mpvpaper` starters from an earlier switch).
+    time.sleep(0.15)
+    for pattern in (["-9", "-f", MOTION_TAG], ["-9", "-x", "mpvpaper"]):
+        try:
+            subprocess.run(["pkill", *pattern], capture_output=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    time.sleep(0.05)
 
 
 def start_motion(video, delay=0.0):
