@@ -26,6 +26,7 @@ The installer also removes impasto's 34 stock wallpapers (listed in
 `stock-wallpapers.txt`) from `~/.local/share/wallpapers` and drops in the
 wallpapers kept in `home/.local/share/wallpapers/`:
 `Columbina 1080p.mp4`,
+`columbina-void.mp4` (1080p30 center-cropped from Steam's 2340x1080 60fps),
 `furina-midnight-meadow-genshin-impact-moewalls-com.mp4`,
 `wavy-grass.mp4` (1080p30 transcode of the Steam 4K60 original),
 `维尔仃.mp4` (1080p30 CRF 26 transcode of the Steam 4K60 original, 74M),
