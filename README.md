@@ -27,8 +27,10 @@ The installer also removes impasto's 34 stock wallpapers (listed in
 wallpapers kept in `home/.local/share/wallpapers/`:
 `Columbina 1080p.mp4`,
 `furina-midnight-meadow-genshin-impact-moewalls-com.mp4`,
-`EcVUvZ-Layan/` and `int-hill-wallpaper/`. Add more files there, commit and
-re-run the installer to carry them to another machine.
+`int-hill.jpg`, `int-hill-dark.jpg`, `layan.png` and `layan-light.png`
+(the last four pulled out of their Wallpaper Engine folders so they sit at
+the top level of the picker). Add more files there, commit and re-run the
+installer to carry them to another machine.
 
 ## What's changed
 
