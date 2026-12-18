@@ -90,9 +90,8 @@ hl.config({
 --
 -- Tuned for kitty at 0.90 opacity, where the defaults flatten the background
 -- into a wash: less blur, no dimming or tone mapping, a lighter tint and a
--- stronger edge. Only values that differ from the defaults are listed. Layer
--- glass is on for the bar's island and capsules, using the same `terminal`
--- preset as kitty.
+-- stronger edge. Only values that differ from the defaults are listed. Layers
+-- stay off (the default).
 if hl.plugin.hyprglass ~= nil then
     local hg = hl.plugin.hyprglass
 
@@ -136,20 +135,9 @@ if hl.plugin.hyprglass ~= nil then
         tag   = "+hyprglass_preset_terminal",
     })
 
-    -- The island and the bar's capsules share kitty's glass. The layer is a
-    -- full-screen transparent surface, so contour gives each visible shape
-    -- (island, capsules, panels) its own edge instead of one layer-wide box;
-    -- mask_threshold sits above the faint sheen so it is not glassed.
-    hg.layer("impasto-bar", {
-        preset         = "terminal",
-        mask_mode      = "contour",
-        mask_threshold = 0.05,
-    })
-
     hg.config({
         enabled        = false,
         default_preset = "glisse",
-        layers         = { enabled = true },
 
         blur_strength        = 0.7,    -- default 2.0
 

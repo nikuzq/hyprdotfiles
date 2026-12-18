@@ -47,9 +47,7 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   inspector/widget/lyrics face layout tweaks, lock screen motion + power chip
   accent colours, settings session section changes.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
-  `glisse` / `pomme` inheritance), layer glass enabled for `impasto-bar` with
-  the `terminal` preset and `contour` masking so the island, capsules and
-  panels get kitty's liquid glass, extra keybind overrides, and `custom/`
+  `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift, `autostart.lua`
   only starts `ricecool-watch`). Wallpaper switching stays on impasto's own
   `theme_manager.py`: the still is drawn by awww with the transition picked in
@@ -59,8 +57,9 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Kitty**: same look as the old alacritty config, `#0c1418` fallback
   background, opacity 0.45 (theme_manager's glass ground matches), cursor
   trail, remote-control socket, and `include` of the generated
-  `kitty-palette.conf` / `kitty-ground.conf`, so the foreground, cursor,
-  selection, tabs and ANSI accent slots follow the wallpaper accent live.
+  `kitty-palette.conf` / `kitty-ground.conf`. The terminal keeps a neutral
+  dark background and neutral text from the wallpaper palette; only cursor,
+  selection, tabs and the accent ANSI slots follow the accent live.
 - **Fastfetch**: plain built-in Arch logo instead of the animated greeting,
   packages line removed.
 - **GTK 3/4**: Nordzy-cursors, kora-grey icons, JetBrainsMono Nerd Font 10.
