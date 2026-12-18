@@ -75,6 +75,13 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   `theme_manager.py` refreshes whenever the wallpaper changes (videos copied as
   is; stills rendered as a 4s 1080p30 clip). `install.sh` creates that folder
   owned by the user so no root is needed per change.
+- **Hermes CLI** (`home/.hermes/skins/impasto.yaml`): an `impasto` Hermes skin
+  matching the palette (near-black ground, light text, muted grey chrome, accent
+  on the prompt, response bars and tool markers, stock logo and caduceus
+  recoloured, no gold left). `theme_manager.py` regenerates it on every palette
+  push alongside kitty's palette, so the CLI follows wallpaper changes live (the
+  Hermes gateway watches the skin file); `hermes config set display.skin impasto`
+  activates it. Listed as "Hermes" in Settings -> Appearance theme targets.
 - **Extras** (`home/.local/bin/`): `ricecool` and `ricecool-watch` freeze the
   mpvpaper wallpaper while a fullscreen app is on the workspace currently on
   screen (transparent `kitty` is ignored; fullscreen apps on other workspaces

@@ -13,7 +13,8 @@
 
 Sets the wallpaper, extracts a palette from it, and writes that palette into
 the other themed programs: kitty, btop, cava, yazi, neovim, imv, GTK, Qt and
-KDE, the Papirus folder icons, Vesktop, Spotify, VSCodium and Zen. Generated
+KDE, the Papirus folder icons, Vesktop, Spotify, VSCodium, Zen and the Hermes
+CLI. Generated
 files live in the XDG state directory unless a program only reads its theme
 from its own config directory.
 """
@@ -52,6 +53,9 @@ TERMINAL_PALETTE_FILE = os.path.join(STATE_DIR, "kitty-palette.conf")
 # Separate from the palette fragment, which is rewritten whole on every push.
 TERMINAL_FONT_FILE = os.path.join(STATE_DIR, "kitty-font.conf")
 TERMINAL_GROUND_FILE = os.path.join(STATE_DIR, "kitty-ground.conf")
+# Hermes CLI skin. Its gateway watches this file's mtime and repaints live.
+HERMES_HOME = os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
+HERMES_SKIN_FILE = os.path.join(HERMES_HOME, "skins", "impasto.yaml")
 
 # kitty appends `-<pid>` to `listen_on`, so this globs every running
 # instance. Reaching none is fine: new terminals read the fragment anyway.
@@ -847,6 +851,112 @@ def push_terminal_ground(style):
         subprocess.run(
             [kitten, "@", *target, "set-colors", "--all", "--configured", *colors],
             capture_output=True, text=True)
+
+
+# The stock Hermes logo and caduceus, recoloured per palette below; the shapes
+# match hermes_cli/banner.py, and every gold hex there is replaced here.
+HERMES_LOGO_ART = """[bold #FFD700]██╗  ██╗███████╗██████╗ ███╗   ███╗███████╗███████╗       █████╗  ██████╗ ███████╗███╗   ██╗████████╗[/]
+[bold #FFD700]██║  ██║██╔════╝██╔══██╗████╗ ████║██╔════╝██╔════╝      ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝[/]
+[#FFBF00]███████║█████╗  ██████╔╝██╔████╔██║█████╗  ███████╗█████╗███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║[/]
+[#FFBF00]██╔══██║██╔══╝  ██╔══██╗██║╚██╔╝██║██╔══╝  ╚════██║╚════╝██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║[/]
+[#CD7F32]██║  ██║███████╗██║  ██║██║ ╚═╝ ██║███████╗███████║      ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║[/]
+[#CD7F32]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]"""
+
+HERMES_HERO_ART = """[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠀⣀⣀⠀⢀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#CD7F32]⠀⠀⠀⠀⠀⠀⢀⣠⣴⣾⣿⣿⣇⠸⣿⣿⠇⣸⣿⣿⣷⣦⣄⡀⠀⠀⠀⠀⠀⠀[/]
+[#FFBF00]⠀⢀⣠⣴⣶⠿⠋⣩⡿⣿⡿⠻⣿⡇⢠⡄⢸⣿⠟⢿⣿⢿⣍⠙⠿⣶⣦⣄⡀⠀[/]
+[#FFBF00]⠀⠀⠉⠉⠁⠶⠟⠋⠀⠉⠀⢀⣈⣁⡈⢁⣈⣁⡀⠀⠉⠀⠙⠻⠶⠈⠉⠉⠀⠀[/]
+[#FFD700]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⡿⠛⢁⡈⠛⢿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#FFD700]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠿⣿⣦⣤⣈⠁⢠⣴⣿⠿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#FFBF00]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠻⢿⣿⣦⡉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#FFBF00]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢷⣦⣈⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣴⠦⠈⠙⠿⣦⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣤⡈⠁⢤⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠷⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⠑⢶⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠁⢰⡆⠈⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠳⠈⣡⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
+
+
+def build_hermes_skin(colors):
+    """Hermes CLI skin YAML for a palette.
+
+    Mirrors the terminal: neutral near-black ground, light text, muted grey
+    chrome, accent only on highlights (prompt, response bars, tool markers),
+    palette hues for status. Stock logo/caduceus art is recoloured so no gold
+    survives the default-skin merge.
+    """
+    background = colors["background"]
+
+    def on(key):
+        return lift(colors[key], MIN_CONTRAST, background)
+
+    accent, accent_hover = on("accent"), on("accentHover")
+    text, muted = on("text"), on("textMuted")
+    red, green, yellow = on("red"), on("green"), on("yellow")
+    border, surface, hover = colors["border"], colors["surface"], colors["surfaceHover"]
+    palette = {
+        "background": background, "ui_accent": accent, "banner_accent": accent,
+        "banner_title": text, "banner_text": text, "ui_text": text, "ui_primary": text,
+        "banner_dim": muted, "banner_border": border, "ui_border": border,
+        "ui_label": accent, "ui_tool": accent, "ui_thinking": muted,
+        "ui_ok": green, "ui_warn": yellow, "ui_error": red,
+        "prompt": accent, "input_rule": border, "response_border": accent,
+        "status_bar_bg": surface, "status_bar_text": text, "status_bar_strong": accent,
+        "status_bar_dim": muted, "status_bar_good": green, "status_bar_warn": yellow,
+        "status_bar_bad": accent_hover, "status_bar_critical": red,
+        "session_label": accent, "session_border": border,
+        "completion_menu_bg": surface, "completion_menu_current_bg": hover,
+        "completion_menu_meta_bg": background, "completion_menu_meta_current_bg": hover,
+        "selection_bg": accent, "shell_dollar": accent, "voice_status_bg": surface,
+        "syntax_string": green, "syntax_number": yellow, "syntax_keyword": red,
+        "syntax_comment": muted, "diff_added": green, "diff_removed": red,
+        "diff_added_word": green, "diff_removed_word": red,
+    }
+
+    def recoloured(art):
+        for old, new in (("#FFD700", text), ("#FFBF00", accent_hover),
+                         ("#CD7F32", accent), ("#B8860B", muted)):
+            art = art.replace(old, new)
+        return art
+
+    lines = [
+        "# Impasto rice skin for Hermes; generated by scripts/theme_manager.py.",
+        "# Palette: near-black neutral ground, light text, muted grey chrome, warm red accent.",
+        "name: impasto",
+        "description: Impasto rice (near-black neutral, warm red accent)",
+        "",
+        "colors:",
+        *[f'  {key}: "{value}"' for key, value in palette.items()],
+        "",
+        'tool_prefix: "┊"',
+        "",
+        "banner_logo: |",
+        *textwrap.indent(recoloured(HERMES_LOGO_ART), "    ").splitlines(),
+        "",
+        "banner_hero: |",
+        *textwrap.indent(recoloured(HERMES_HERO_ART), "    ").splitlines(),
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_hermes_skin(colors):
+    """Write the Hermes CLI skin; the gateway's watcher repaints on mtime."""
+    try:
+        os.makedirs(os.path.dirname(HERMES_SKIN_FILE), exist_ok=True)
+        content = build_hermes_skin(colors)
+        try:
+            with open(HERMES_SKIN_FILE, encoding="utf-8") as handle:
+                if handle.read() == content:
+                    return
+        except OSError:
+            pass
+        with open(HERMES_SKIN_FILE, "w", encoding="utf-8") as handle:
+            handle.write(content)
+    except OSError as error:
+        sys.stderr.write(f"hermes skin failed: {error}\n")
 
 
 def write_greetings(colors):
@@ -4185,6 +4295,7 @@ LEFT_ALONE = 3
 # switches it. Spotify's refresh stays last: spicetify may ask the network.
 PALETTE_WRITERS = (
     ("terminal", push_terminal_palette),
+    ("hermes", write_hermes_skin),
     ("greeting", write_greetings),
     ("btop", write_btop_theme),
     ("cava", write_cava_theme),
