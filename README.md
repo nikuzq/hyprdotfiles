@@ -36,7 +36,9 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 
 - **Theme manager** (`theme_manager.py`): `vf=deband` added to mpvpaper options;
   cava colour stops rewritten as a dark-pupil iris gradient (amber bottom,
-  accent top) instead of the lifted palette colours.
+  accent top) instead of the lifted palette colours; `restore` now paints the
+  still before starting mpvpaper, so a video wallpaper is not hidden behind
+  its poster at login or on a newly connected monitor.
 - **Palettes** (`theme/Palettes.qml`): added a custom `void_magenta` palette
   ("Void Blue") built around accent `#2b77b7`.
 - **Quickshell**: bar/island button and session panel tweaks, desktop

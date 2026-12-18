@@ -4063,26 +4063,26 @@ def restore_wallpaper():
         if found and not re.search(r"image:\s*/", line):
             blank.append(found.group(1).strip())
 
+    # Paint the still first: awww maps its surface when it shows an image, and
+    # anything mapped afterwards (mpvpaper) sits above it. Restarting the video
+    # first would leave it hidden behind the poster at login and on a newly
+    # connected monitor.
+    current = get_current_wallpaper()
+    if blank and current:
+        try:
+            subprocess.run(["awww", "img", current, "--transition-type", "none",
+                            "--outputs", ",".join(blank)],
+                           capture_output=True, timeout=15)
+        except (OSError, subprocess.SubprocessError) as error:
+            sys.stderr.write(f"awww failed: {error}\n")
+            return 1
+
     # mpvpaper plays on the outputs there were when it started, so a new one
     # restarts it; so does a login, when it is not running at all.
     motion = get_current_motion()
     if motion and (blank or not motion_running()):
         stop_motion()
-        start_motion(motion)
-
-    if not blank:
-        return 0
-
-    current = get_current_wallpaper()
-    if not current:
-        return 0
-    try:
-        subprocess.run(["awww", "img", current, "--transition-type", "none",
-                        "--outputs", ",".join(blank)],
-                       capture_output=True, timeout=15)
-    except (OSError, subprocess.SubprocessError) as error:
-        sys.stderr.write(f"awww failed: {error}\n")
-        return 1
+        start_motion(motion, delay=0.2 if blank else 0.0)
     return 0
 
 
