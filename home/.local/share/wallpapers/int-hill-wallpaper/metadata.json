@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "https://github.com/slynobody",
+                "Name": "int"
+            }
+        ],
+        "Id": "int_hill",
+        "License": "CC BY-NC-ND 4.0",
+        "Name": "int-hill-wallpaper",
+         "Name[x-test]": "xxint-hill-wallpaperxx"
+    }
+}

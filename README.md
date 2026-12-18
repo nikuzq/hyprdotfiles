@@ -22,6 +22,14 @@ this. Every file that gets replaced is copied to
 `~/.local/state/impasto-dotfiles/backups/<timestamp>/` first, and files that
 already match are skipped.
 
+The installer also removes impasto's 34 stock wallpapers (listed in
+`stock-wallpapers.txt`) from `~/.local/share/wallpapers` and drops in the
+wallpapers kept in `home/.local/share/wallpapers/`:
+`Columbina 1080p.mp4`,
+`furina-midnight-meadow-genshin-impact-moewalls-com.mp4`,
+`EcVUvZ-Layan/` and `int-hill-wallpaper/`. Add more files there, commit and
+re-run the installer to carry them to another machine.
+
 ## What's changed
 
 Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
@@ -37,10 +45,11 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift, `autostart.lua`
-  starting an mpvpaper video wallpaper + `ricecool-watch`). The looping video
-  itself is in `home/.local/share/wallpapers/`
-  (`furina-midnight-meadow-genshin-impact-moewalls-com.mp4`, copied from the
-  Steam Workshop original).
+  only starts `ricecool-watch`). Wallpaper switching stays on impasto's own
+  `theme_manager.py`: the still is drawn by awww with the transition picked in
+  Settings → Appearance, the palette is re-extracted from the wallpaper so the
+  accent colour follows it (Adaptive), and videos play over their poster with
+  mpvpaper.
 - **Kitty**: same look as the old alacritty config, hardcoded `#0c1418`
   background, opacity 0.45, cursor trail, no remote control includes.
 - **Fastfetch**: plain built-in Arch logo instead of the animated greeting,

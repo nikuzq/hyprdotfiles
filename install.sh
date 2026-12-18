@@ -26,8 +26,12 @@ usage() {
 usage: ./install.sh [options]
 
   -n, --dry-run     show what would change, write nothing
-      --no-system   only copy home/ into \$HOME (skip /usr/share/sddm/...)
+      --no-system   only copy home/ into \$HOME (skip the SDDM file)
   -h, --help        this text
+
+Copies home/ into \$HOME, system/ into / (sudo), and removes the stock
+impasto wallpapers listed in stock-wallpapers.txt before installing the
+wallpapers in home/.local/share/wallpapers/.
 
 Existing files are backed up to:
   $BACKUP
@@ -48,6 +52,38 @@ say() { printf '%s\n' "$*"; }
 run() {
     if ((DRY)); then say "  would: $*"; else "$@"; fi
 }
+
+# ── stock impasto wallpapers ────────────────────────────────────────────────
+# The upstream jpegs are not wanted here; only the wallpapers shipped in this
+# repo (and whatever you add later) should show up in the picker.
+WALLPAPERS=${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers
+STOCK=$REPO/stock-wallpapers.txt
+if [[ -f $STOCK && -d $WALLPAPERS ]]; then
+    STOCK_REMOVED=0
+    while IFS= read -r rel; do
+        [[ -n $rel ]] || continue
+        # never delete a file this repo ships itself
+        [[ -e $REPO/home/.local/share/wallpapers/$rel ]] && continue
+        target=$WALLPAPERS/$rel
+        [[ -e $target || -L $target ]] || continue
+        if ((DRY)); then
+            say "  would remove stock wallpaper ~/.local/share/wallpapers/$rel"
+        else
+            rm -f "$target"
+        fi
+        STOCK_REMOVED=$((STOCK_REMOVED + 1))
+    done < "$STOCK"
+    if ((!DRY)) && ((STOCK_REMOVED)); then
+        find "$WALLPAPERS" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+    fi
+    if ((STOCK_REMOVED)); then
+        if ((DRY)); then
+            say "== would remove $STOCK_REMOVED stock impasto wallpapers"
+        else
+            say "== removed $STOCK_REMOVED stock impasto wallpapers from ~/.local/share/wallpapers"
+        fi
+    fi
+fi
 
 backup_home_file() { # $1 = path
     [[ -e $1 ]] || return 0
