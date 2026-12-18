@@ -1,0 +1,24 @@
+# Local backups and generated noise
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.new
+__pycache__/
+*.py[cod]
+
+# Never commit secrets
+.env
+.env.*
+secrets.env
+*.key
+*.pem
+*.gpg
+id_rsa
+id_ed25519
+
+# Editor noise
+*.swp
+*.swo
+*~
+.DS_Store

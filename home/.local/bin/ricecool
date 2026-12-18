@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# ricecool: freeze/unfreeze mpvpaper so heavy games stop cooking the CPU
+set -u
+pid=$(pgrep -x mpvpaper)
+
+status() {
+  if [ -z "$pid" ]; then echo "mpvpaper: not running"; return; fi
+  st=$(awk '{print $3}' /proc/$pid/stat)
+  case $st in
+    T) echo "mpvpaper: paused (pid $pid)";;
+    *) echo "mpvpaper: running (pid $pid)";;
+  esac
+}
+
+off() {
+  [ -z "$pid" ] && { echo "mpvpaper not running, nothing to freeze"; exit 0; }
+  kill -STOP "$pid" && echo "froze mpvpaper $pid"
+}
+
+on() {
+  [ -z "$pid" ] && { echo "mpvpaper not running, start it the normal way"; exit 1; }
+  kill -CONT "$pid" && echo "resumed mpvpaper $pid"
+}
+
+case "${1:-status}" in
+  off) off;;
+  on) on;;
+  status) status;;
+  *) echo "usage: ricecool {on|off|status}"; exit 1;;
+esac

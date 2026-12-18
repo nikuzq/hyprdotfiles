@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# freeze the wallpaper while a fullscreen game runs, resume after
+set -u
+POLL=${RICECOOL_POLL:-3}
+RUNDIR="${XDG_RUNTIME_DIR:-/tmp}"
+PIDFILE="$RUNDIR/ricecool-watch.pid"
+if [ -f "$PIDFILE" ]; then
+  old=$(cat "$PIDFILE" 2>/dev/null)
+  if [ -n "${old:-}" ] && kill -0 "$old" 2>/dev/null; then exit 0; fi
+fi
+echo $$ > "$PIDFILE"
+trap 'rm -f "$PIDFILE"' EXIT
+state=running
+fullscreen_active() {
+  hyprctl -j clients 2>/dev/null | grep -o '"fullscreen": [0-9]' | awk '{print $2}' | grep -qvE '^(0|1)$'
+}
+while sleep "$POLL"; do
+  if fullscreen_active; then
+    [ "$state" = running ] && { /home/nik/.local/bin/ricecool off >/dev/null 2>&1 && state=paused; }
+  else
+    [ "$state" = paused ] && { /home/nik/.local/bin/ricecool on >/dev/null 2>&1 && state=running; }
+  fi
+done
