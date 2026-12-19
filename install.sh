@@ -104,8 +104,8 @@ backup_system_file() { # $1 = path
 HOME_CHANGED=0
 HOME_UNCHANGED=0
 
-# The Plasma login manager greeter reads its wallpaper from a world-readable
-# directory this user owns; theme_manager.py refreshes current.mp4 there.
+# The SDDM greeter reads its wallpaper and palette from a world-readable
+# directory this user owns; theme_manager.py refreshes them there.
 GREETER_DIR=/var/lib/impasto/greeter
 TARGET_USER=${SUDO_USER:-$USER}
 TARGET_GROUP=$(id -gn "$TARGET_USER" 2>/dev/null || echo "$TARGET_USER")

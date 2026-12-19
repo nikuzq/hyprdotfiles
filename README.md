@@ -68,13 +68,25 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Fastfetch**: plain built-in Arch logo instead of the animated greeting,
   packages line removed.
 - **GTK 3/4**: Nordzy-cursors, kora-grey icons, JetBrainsMono Nerd Font 10.
-- **SDDM** (`PowerRow.qml`): armed session chips use the theme accent instead
-  of the red `indicatorBad`.
-- **Plasma login manager** (`system/etc/plasmalogin.conf`): its Smart Video
-  Wallpaper greeter plugin plays `/var/lib/impasto/greeter/current.mp4`, which
-  `theme_manager.py` refreshes whenever the wallpaper changes (videos copied as
-  is; stills rendered as a 4s 1080p30 clip). `install.sh` creates that folder
-  owned by the user so no root is needed per change.
+- **SDDM impasto theme** (`system/usr/share/sddm/themes/impasto/`): the login
+  screen follows the desktop instead of showing the stock painting and blue
+  accent. `Main.qml` plays `/var/lib/impasto/greeter/current.mp4` looped
+  (QtMultimedia) behind the lock screen's blur, with `current.jpg` (the
+  video's first frame, or the still itself) as the fallback until decode and
+  if playback fails, and the shipped `background.jpg` if the mirror is
+  missing. The PowerRow tweak stays: armed session chips use the theme accent
+  instead of the red `indicatorBad`. `components/Theme.qml` loads
+  `/var/lib/impasto/greeter/palette.json` (world-readable, written by
+  `theme_manager.py` on every palette push and wallpaper change) so the
+  selection, cursor and focus rings use the wallpaper's accent; island
+  colours stay black/white.
+- **Greeter mirror** (`/var/lib/impasto/greeter`, owned by the user):
+  `theme_manager.py` refreshes `current.mp4` (videos copied as is; stills
+  rendered as a 4s 1080p30 clip), `current.jpg` and `palette.json` whenever
+  the wallpaper or palette changes, so no root is needed per change.
+  `install.sh` creates that folder owned by the user. The old
+  `system/etc/plasmalogin.conf` is kept for reference only, SDDM is the login
+  manager.
 - **Hermes CLI** (`home/.hermes/skins/impasto.yaml`): an `impasto` Hermes skin
   matching the palette (near-black ground, light text, muted grey chrome, accent
   on the prompt, response bars and tool markers, stock logo and caduceus

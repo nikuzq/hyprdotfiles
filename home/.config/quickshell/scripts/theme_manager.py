@@ -424,7 +424,12 @@ CURRENT_WALLPAPER_LINK = os.path.join(STATE_DIR, "current-wallpaper")
 # and this user owns the directory so every wallpaper change can refresh it.
 GREETER_DIR = os.environ.get("IMPASTO_GREETER_DIR", "/var/lib/impasto/greeter")
 GREETER_VIDEO = os.path.join(GREETER_DIR, "current.mp4")
+GREETER_STILL = os.path.join(GREETER_DIR, "current.jpg")
+GREETER_PALETTE = os.path.join(GREETER_DIR, "palette.json")
 GREETER_MARKER = os.path.join(GREETER_DIR, "current.source")
+# The palette tokens the SDDM greeter's Theme.qml reads.
+GREETER_PALETTE_KEYS = ("background", "surface", "surfaceHover", "border", "text",
+                        "textMuted", "accent", "accentHover", "accentText")
 
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 MOTION_EXTENSIONS = (".mp4", ".webm", ".mkv", ".mov", ".gif")
@@ -4099,12 +4104,47 @@ def build_palette(image_path):
     }
 
 
+def write_greeter_palette(colors):
+    """Hand the palette the shell is showing to the SDDM greeter.
+
+    The greeter runs as sddm before any user's session, so it cannot read the
+    state directory: the palette goes beside the mirrored wallpaper clip,
+    world-readable, and the theme's Theme.qml loads it. The file is compared
+    first, so a push that did not change the colours leaves it (and the
+    greeter) alone.
+    """
+    if not colors:
+        return
+    payload = {key: colors[key] for key in GREETER_PALETTE_KEYS if key in colors}
+    if not payload:
+        return
+    text = json.dumps(payload, indent=2) + "\n"
+    try:
+        os.makedirs(GREETER_DIR, exist_ok=True)
+        if os.path.isfile(GREETER_PALETTE):
+            with open(GREETER_PALETTE, encoding="utf-8") as handle:
+                if handle.read() == text:
+                    return
+        tmp = GREETER_PALETTE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, GREETER_PALETTE)
+    except OSError:
+        try:
+            os.remove(GREETER_PALETTE + ".tmp")
+        except OSError:
+            pass
+
+
 def sync_greeter_wallpaper(image_path):
-    """Mirror the current wallpaper into the Plasma login manager greeter.
+    """Mirror the current wallpaper into the SDDM greeter.
 
     Videos are copied to current.mp4; stills become a short silent 1080p30 clip
-    so the greeter's video-wallpaper plugin can show either. Atomic replace and
-    a small source marker keep logins cheap when nothing changed.
+    so the greeter's media player can show either. The first frame (or the
+    still itself) goes beside it as current.jpg, so the greeter has something
+    to blur the moment it loads. Atomic replace and a small source marker keep
+    logins cheap when nothing changed.
     """
     motion = get_current_motion()
     source = motion or image_path
@@ -4113,7 +4153,12 @@ def sync_greeter_wallpaper(image_path):
     try:
         info = os.stat(source)
         marker = f"{source}\t{info.st_mtime_ns}\t{info.st_size}\n"
-        if os.path.isfile(GREETER_VIDEO) and os.path.isfile(GREETER_MARKER):
+        still = poster_of(source) if motion else source
+        if still and os.path.isfile(still):
+            still_info = os.stat(still)
+            marker += f"{still}\t{still_info.st_mtime_ns}\t{still_info.st_size}\n"
+        if (os.path.isfile(GREETER_VIDEO) and os.path.isfile(GREETER_STILL)
+                and os.path.isfile(GREETER_MARKER)):
             with open(GREETER_MARKER, encoding="utf-8") as handle:
                 if handle.read() == marker:
                     return
@@ -4121,7 +4166,12 @@ def sync_greeter_wallpaper(image_path):
     except OSError:
         return
     tmp = GREETER_VIDEO + ".tmp.mp4"
+    still_tmp = GREETER_STILL + ".tmp"
     try:
+        if still and os.path.isfile(still):
+            shutil.copyfile(still, still_tmp)
+            os.chmod(still_tmp, 0o644)
+            os.replace(still_tmp, GREETER_STILL)
         if motion and source.lower().endswith(".mp4"):
             shutil.copyfile(source, tmp)
         elif motion:
@@ -4146,10 +4196,11 @@ def sync_greeter_wallpaper(image_path):
         with open(GREETER_MARKER, "w", encoding="utf-8") as handle:
             handle.write(marker)
     except (OSError, subprocess.SubprocessError):
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
+        for leftover in (tmp, still_tmp):
+            try:
+                os.remove(leftover)
+            except OSError:
+                pass
 
 
 def extract_colors(image_path):
@@ -4163,6 +4214,7 @@ def extract_colors(image_path):
     except OSError as error:
         sys.stderr.write(f"Cannot save dynamic colors: {error}\n")
     sync_greeter_wallpaper(image_path)
+    write_greeter_palette(palette)
     return palette
 
 
@@ -4315,6 +4367,9 @@ PALETTE_WRITERS = (
 
 
 def push_palette(colors):
+    # The greeter's palette is not an application that can be switched off in
+    # themeTargets: the login screen always follows the colours on screen.
+    write_greeter_palette(colors)
     for target, write in PALETTE_WRITERS:
         if target_enabled(target):
             write(colors)
