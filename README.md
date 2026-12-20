@@ -61,8 +61,13 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift and hypr-dynamic-cursors
-  tilt mode, `autostart.lua` only starts `ricecool-watch`). The impasto vector
-  cursor is set to pink (`#e93d82`) at 24 px in the shell's settings store.
+  tilt mode, `autostart.lua` only starts `ricecool-watch`). The cursor is the
+  Nordzy theme (`Hyprcursor` vector plus XCursor fallback in
+  `~/.icons/Nordzy-cursors`) at 24 px, set through `HYPRCURSOR_THEME` /
+  `XCURSOR_THEME` in `custom/env.lua`. `CompositorService.qml` treats
+  `cursorColor: "external"` as "leave the pointer to the theme", so the shell
+  no longer rebuilds the recoloured impasto cursor; picking a colour chip in
+  Settings → Input → Pointer switches back to it.
   Wallpaper switching stays on impasto's own
   `theme_manager.py`: the still is drawn by awww with the transition picked in
   Settings → Appearance, the palette is re-extracted from the wallpaper so the
