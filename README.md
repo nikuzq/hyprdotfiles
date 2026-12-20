@@ -51,6 +51,13 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Quickshell**: bar/island button and session panel tweaks, desktop
   inspector/widget/lyrics face layout tweaks, lock screen motion + power chip
   accent colours, settings session section changes.
+- **Clipboard module** (`bar/modules/ClipboardModule.qml`,
+  `bar/island/ClipboardPanel.qml`): a bar chip showing the history count (and
+  the last three copies in its detail card) over a deck panel laid out like
+  the notes grid, on plain surface cards with the interface font instead of
+  sticky paper. Arrows ring a card, Ctrl+C copies it back and closes, Delete
+  forgets it, Clear wipes the history. Bound to `Super + C`; `Super + V` keeps
+  opening the launcher's clipboard mode.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift, `autostart.lua`

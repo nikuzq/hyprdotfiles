@@ -459,6 +459,9 @@ bind(mainMod .. " + SHIFT + W", hl.dsp.global("quickshell:camera"),     { descri
 -- · clipboard history is a launcher mode
 bind(mainMod .. " + V",         hl.dsp.global("quickshell:clipboard"),  { description = "Shell · Open the clipboard history" })
 
+-- · the clipboard deck: the same history as a keyboard grid
+bind(mainMod .. " + C",         hl.dsp.global("quickshell:clipboardPanel"), { description = "Shell · Open the clipboard" })
+
 -- · emoji, a launcher mode too
 bind(mainMod .. " + period",    hl.dsp.global("quickshell:emoji"),      { description = "Shell · Pick an emoji" })
 

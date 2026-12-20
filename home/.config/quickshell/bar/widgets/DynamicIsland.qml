@@ -131,6 +131,7 @@ Rectangle {
             : { width: GamesService.shelfWidth, height: GamesService.shelfHeight },
         // Declared by their services, which the panels read back for layout.
         notes:      { width: NotesService.panelWidth, height: NotesService.panelHeight },
+        clipboard:  { width: ClipboardService.panelWidth, height: ClipboardService.panelHeight },
         board:      { width: TasksService.panelWidth, height: TasksService.panelHeight },
         // The key sheet's columns come from the compositor's bind list.
         keys:       { width: ShortcutService.sheetWidth, height: ShortcutService.sheetHeight },
@@ -218,6 +219,7 @@ Rectangle {
         pet: petPanel,
         games: gamesPanel,
         notes: notesPanel,
+        clipboard: clipboardPanel,
         board: boardPanel,
         keys: keysPanel,
         packages: packagesPanel,
@@ -733,6 +735,11 @@ Rectangle {
     Component {
         id: notesPanel
         NotesPanel { onClosed: root.close() }
+    }
+
+    Component {
+        id: clipboardPanel
+        ClipboardPanel { onClosed: root.close() }
     }
 
     Component {
