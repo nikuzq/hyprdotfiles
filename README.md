@@ -60,8 +60,10 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   opening the launcher's clipboard mode.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
-  (`env.lua`, `input.lua` with US/RU layout on Alt+Shift, `autostart.lua`
-  only starts `ricecool-watch`). Wallpaper switching stays on impasto's own
+  (`env.lua`, `input.lua` with US/RU layout on Alt+Shift and hypr-dynamic-cursors
+  tilt mode, `autostart.lua` only starts `ricecool-watch`). The impasto vector
+  cursor is set to pink (`#e93d82`) at 24 px in the shell's settings store.
+  Wallpaper switching stays on impasto's own
   `theme_manager.py`: the still is drawn by awww with the transition picked in
   Settings → Appearance, the palette is re-extracted from the wallpaper so the
   accent colour follows it (Adaptive), and videos play over their poster with
