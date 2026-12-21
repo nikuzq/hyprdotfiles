@@ -120,8 +120,9 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   `Super+Alt+arrows/HJKL` navigate and move tiled, `Super+Shift+K/J` and
   `Super+Shift+Ctrl+arrows` move floating, `Super+Ctrl+H/L/arrows` resize).
   Reading `/dev/input` needs the user in the `input` group
-  (`sudo usermod -aG input nik`, then re-login); the `hyprctl`-driven keys work
-  without it.
+  (`home/scripts/setup-input-group.sh` or `sudo usermod -aG input nik`, then
+  re-login; the helper also ACLs the current event nodes so it works before
+  logging out); the `hyprctl`-driven keys work without it.
 - **Extras** (`home/.local/bin/`): `ricecool` and `ricecool-watch` freeze the
   mpvpaper wallpaper while a fullscreen app is on the workspace currently on
   screen (transparent `kitty` is ignored; fullscreen apps on other workspaces
