@@ -62,7 +62,8 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift and hypr-dynamic-cursors
   tilt mode, `autostart.lua` starts `ricecool-watch` and the infinite-desktop
-  daemon, `keybinds.lua` remaps the infinite-desktop keys around impasto's).
+  daemon, `keybinds.lua` remaps the infinite-desktop keys around impasto's,
+  `look.lua` puts hyprglass on the bar and dock layers).
   The cursor is the
   Nordzy theme (`Hyprcursor` vector plus XCursor fallback in
   `~/.icons/Nordzy-cursors`) at 24 px, set through `HYPRCURSOR_THEME` /
@@ -110,6 +111,19 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   push alongside kitty's palette, so the CLI follows wallpaper changes live (the
   Hermes gateway watches the skin file); `hermes config set display.skin impasto`
   activates it. Listed as "Hermes" in Settings -> Appearance theme targets.
+- **Bar and dock glass** (`home/.config/quickshell/theme/Theme.qml`,
+  `home/.config/quickshell/bar/widgets/WorkspacesWidget.qml`,
+  `home/.config/hypr/custom/look.lua`): bar and dock use the **Glass** ground
+  (settings `surfaceStyle: "glass"`, `dockGround: "glass"`), redefined to be
+  kitty's actual glass: the palette background (`#13161a` in this theme) at
+  kitty's 0.45 `background_opacity`, with the QML `GlassSheen` rim removed so
+  it is not doubled. `custom/look.lua` enables hyprglass on layers and
+  whitelists `impasto-bar` and `impasto-dock` with `mask_mode = "contour"`
+  and a `terminal-ui` preset that inherits kitty's `terminal` preset
+  (`glisse`/`pomme`) with a thinner 8 px / 18 px lens for 32 px capsules. The
+  workspace strip switches to light ink on glass (white active pill, muted
+  occupied, dim empty) because the palette accent is too dark over the glass.
+  Control-centre panels in the bar layer pick up the same contour glass.
 - **Infinite desktop** (`home/scripts/`, `home/.config/hypr/custom/keybinds.lua`):
   upstream [hyprland-infinitie-desktop-v2](https://github.com/sarodscommits/hyprland-infinitie-desktop-v2)
   commit `38da6c8` scripts copied to `~/scripts` (MIT, see
