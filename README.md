@@ -61,7 +61,9 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
 - **Hyprland**: custom glass/terminal presets in `modules/look.lua` (hyprglass
   `glisse` / `pomme` inheritance), extra keybind overrides, and `custom/`
   (`env.lua`, `input.lua` with US/RU layout on Alt+Shift and hypr-dynamic-cursors
-  tilt mode, `autostart.lua` only starts `ricecool-watch`). The cursor is the
+  tilt mode, `autostart.lua` starts `ricecool-watch` and the infinite-desktop
+  daemon, `keybinds.lua` remaps the infinite-desktop keys around impasto's).
+  The cursor is the
   Nordzy theme (`Hyprcursor` vector plus XCursor fallback in
   `~/.icons/Nordzy-cursors`) at 24 px, set through `HYPRCURSOR_THEME` /
   `XCURSOR_THEME` in `custom/env.lua`. `CompositorService.qml` treats
@@ -108,6 +110,18 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   push alongside kitty's palette, so the CLI follows wallpaper changes live (the
   Hermes gateway watches the skin file); `hermes config set display.skin impasto`
   activates it. Listed as "Hermes" in Settings -> Appearance theme targets.
+- **Infinite desktop** (`home/scripts/`, `home/.config/hypr/custom/keybinds.lua`):
+  upstream [hyprland-infinitie-desktop-v2](https://github.com/sarodscommits/hyprland-infinitie-desktop-v2)
+  commit `38da6c8` scripts copied to `~/scripts` (MIT, see
+  `home/scripts/LICENSE-hyprland-infinite-desktop`), set up impasto-style in
+  `custom/` instead of patching `hyprland.lua`: the Super/Alt/mouse tracker is
+  started on `hyprland.start` and its keys are remapped to combinations free
+  in impasto (`Super+Minus/Equal` workspaces, `Super+D` float/tile all,
+  `Super+Alt+arrows/HJKL` navigate and move tiled, `Super+Shift+K/J` and
+  `Super+Shift+Ctrl+arrows` move floating, `Super+Ctrl+H/L/arrows` resize).
+  Reading `/dev/input` needs the user in the `input` group
+  (`sudo usermod -aG input nik`, then re-login); the `hyprctl`-driven keys work
+  without it.
 - **Extras** (`home/.local/bin/`): `ricecool` and `ricecool-watch` freeze the
   mpvpaper wallpaper while a fullscreen app is on the workspace currently on
   screen (transparent `kitty` is ignored; fullscreen apps on other workspaces

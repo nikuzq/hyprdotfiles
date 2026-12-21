@@ -16,3 +16,10 @@
 hl.on("hyprland.start", function()
     hl.exec_cmd("exec " .. os.getenv("HOME") .. "/.local/bin/ricecool-watch")
 end)
+
+-- · hyprland-infinite-desktop-v2: global Super/Alt/mouse tracker that pans the
+-- floating-window canvas (see ~/scripts and custom/keybinds.lua). Same
+-- hyprland.start hook as the installer uses, so reloads do not stack it.
+hl.on("hyprland.start", function()
+    hl.exec_cmd("python3 " .. os.getenv("HOME") .. "/scripts/infinite_desktop_core.py 1.6 > /tmp/infinite-desktop.log 2>&1")
+end)
