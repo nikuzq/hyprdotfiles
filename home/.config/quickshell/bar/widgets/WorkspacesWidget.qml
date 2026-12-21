@@ -35,10 +35,11 @@ Rectangle {
     property bool chromeless: false
     property bool overWallpaper: false
     // On glass the ground is the terminal's translucent backdrop, so the
-    // strip's dark grey and the palette accent would sink into it: use the
-    // terminal's light ink (bright active mark, muted occupied, dim empty).
+    // strip's dark grey and the raw palette accent can sink into it: use the
+    // terminal's lifted accent for the active mark (kitty's cursor/selection),
+    // muted occupied, dim empty.
     readonly property bool onGlass: Theme.glass && !root.chromeless && !root.overWallpaper
-    readonly property color mark: root.onGlass ? Theme.text : Theme.accent
+    readonly property color mark: root.onGlass ? Theme.glassAccent : Theme.accent
     readonly property color dim: root.overWallpaper ? Theme.barInkDim
         : root.onGlass ? Qt.rgba(1, 1, 1, 0.42) : Theme.indicatorDim
     // `SettingsService.workspaceStyle` unless a picker draws another; plain

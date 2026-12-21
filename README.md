@@ -121,8 +121,8 @@ Derived from impasto commit `311b808` (2026-11-15), then tweaked locally.
   whitelists `impasto-bar` and `impasto-dock` with `mask_mode = "contour"`
   and a `terminal-ui` preset that inherits kitty's `terminal` preset
   (`glisse`/`pomme`) with a thinner 8 px / 18 px lens for 32 px capsules. The
-  workspace strip switches to light ink on glass (white active pill, muted
-  occupied, dim empty) because the palette accent is too dark over the glass.
+  workspace strip uses the terminal's lifted accent on glass (kitty's
+  cursor/selection colour) for the active mark, muted occupied, dim empty.
   Control-centre panels in the bar layer pick up the same contour glass.
 - **Infinite desktop** (`home/scripts/`, `home/.config/hypr/custom/keybinds.lua`):
   upstream [hyprland-infinitie-desktop-v2](https://github.com/sarodscommits/hyprland-infinitie-desktop-v2)

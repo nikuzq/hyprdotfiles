@@ -210,6 +210,59 @@ QtObject {
     property color accentHover: "#409cff"
     property color accentText: "#ffffff"
 
+    // The terminal palette lifts the accent until it holds 4.5:1 over the
+    // background (scripts/theme_manager.py `lift`), keeping hue and
+    // saturation: kitty's cursor and selection. On the glass ground the raw
+    // accent can vanish (a dark olive theme measured about 1.1:1 on the
+    // bar's glass), so the workspace strip uses the same lifted colour.
+    function luminanceOf(value: color): real {
+        function linear(v: real): real {
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(value.r) + 0.7152 * linear(value.g) + 0.0722 * linear(value.b)
+    }
+    function contrastOf(a: color, b: color): real {
+        const la = root.luminanceOf(a)
+        const lb = root.luminanceOf(b)
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+    }
+    function hslOf(value: color): var {
+        const r = value.r, g = value.g, b = value.b
+        const max = Math.max(r, g, b), min = Math.min(r, g, b)
+        const l = (max + min) / 2
+        let h = 0
+        let s = 0
+        if (max !== min) {
+            const d = max - min
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+            if (max === r)
+                h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+            else if (max === g)
+                h = ((b - r) / d + 2) / 6
+            else
+                h = ((r - g) / d + 4) / 6
+        }
+        return { h: h, s: s, l: l }
+    }
+    function lift(value: color, minimum: real, bg: color): color {
+        if (root.contrastOf(value, bg) >= minimum)
+            return value
+        const up = root.luminanceOf(bg) <= 0.179
+        const step = up ? 0.01 : -0.01
+        const hsl = root.hslOf(value)
+        let lightness = hsl.l
+        for (let i = 0; i < 100; i++) {
+            lightness = Math.max(0, Math.min(1, lightness + step))
+            const candidate = Qt.hsla(hsl.h, hsl.s, lightness, 1)
+            if (root.contrastOf(candidate, bg) >= minimum)
+                return candidate
+            if (lightness === 0 || lightness === 1)
+                break
+        }
+        return up ? "#ffffff" : "#000000"
+    }
+    readonly property color glassAccent: root.lift(root.accent, 4.5, root.background)
+
     property color red: "#ff453a"
     property color green: "#32d74b"
     property color yellow: "#ffd60a"
